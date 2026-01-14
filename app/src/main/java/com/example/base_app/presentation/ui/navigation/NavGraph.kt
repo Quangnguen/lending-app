@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.base_app.presentation.ui.screens.auth.AuthScreen
 import com.example.base_app.presentation.ui.screens.auth.LoginScreen
 import com.example.base_app.presentation.ui.screens.auth.RegisterScreen
 import com.example.base_app.presentation.ui.screens.home.HomeScreen
@@ -23,6 +24,8 @@ import com.example.base_app.presentation.ui.screens.loans.LoansScreen
 import com.example.base_app.presentation.ui.screens.onboarding.OnboardingScreen
 import com.example.base_app.presentation.ui.screens.profile.ProfileScreen
 import com.example.base_app.presentation.ui.screens.wallet.WalletScreen
+import com.example.base_app.presentation.ui.screens.messages.MessagesScreen
+import com.example.base_app.presentation.ui.screens.messages.ChatDetailScreen
 import com.example.base_app.presentation.viewmodel.HomeViewModel
 
 @Composable
@@ -30,7 +33,6 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     Log.d("AppNavigation", "Initializing navigation graph")
     val homeViewModel: HomeViewModel = hiltViewModel()
     Log.d("AppNavigation", "HomeViewModel initialized")
-    
     
     val userState = homeViewModel.currentUser.collectAsState()
     val currentUser = userState.value
@@ -49,6 +51,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         composable("onboarding") {
             Log.d("AppNavigation", "Navigating to OnboardingScreen")
             OnboardingScreen(navController)
+        }
+        // Thêm route mới cho AuthScreen (kết hợp login/register)
+        composable("auth") {
+            Log.d("AppNavigation", "Navigating to AuthScreen")
+            AuthScreen(navController)
         }
         composable("login") {
             Log.d("AppNavigation", "Navigating to LoginScreen")
@@ -109,6 +116,17 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             currentRoute.value = "wallet"
             Log.d("AppNavigation", "Navigating to WalletScreen")
             WalletScreen(navController = navController)
+        }
+        composable("messages") {
+            currentRoute.value = "messages"
+            Log.d("AppNavigation", "Navigating to MessagesScreen")
+            MessagesScreen(navController = navController)
+        }
+        composable("chat/{chatId}") { backStackEntry ->
+            val chatId = backStackEntry.arguments?.getString("chatId")
+            currentRoute.value = "chat"
+            Log.d("AppNavigation", "Navigating to ChatDetailScreen with chatId: $chatId")
+            ChatDetailScreen(navController = navController, chatId = chatId)
         }
     }
 }

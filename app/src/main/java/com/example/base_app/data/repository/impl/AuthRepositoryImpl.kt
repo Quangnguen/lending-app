@@ -1,99 +1,117 @@
 package com.example.base_app.data.repository.impl
 
+import android.util.Log
+import com.example.base_app.data.ApiClient
 import com.example.base_app.data.local.dao.UserDao
+import com.example.base_app.data.remote.dto.LoginRequestDto
+import com.example.base_app.data.remote.dto.RegisterRequestDto
 import com.example.base_app.domain.model.User
 import com.example.base_app.domain.repository.AuthRepository
 import javax.inject.Inject
-import java.util.UUID
-
-//class AuthRepositoryImpl @Inject constructor(
-//    private val userDao: UserDao
-//) : AuthRepository {
-//
-//    override suspend fun registerUser(email: String, name: String, password: String): Result<User> {
-//        return try {
-//            val request = mapOf("email" to email, "name" to name, "password" to password)
-//            val response = ApiClient.authApi.register(request)
-//            if (response.isSuccessful) {
-//                response.body()?.let { dto ->
-//                    val user = User(id = dto.id, email = dto.email, name = dto.name)
-//                    userDao.insertUser(user) // Lưu local nếu cần
-//                    Result.success(user)
-//                } ?: Result.failure(Exception("No response body"))
-//            } else {
-//                Result.failure(Exception("Register failed: ${response.errorBody()?.string()}"))
-//            }
-//        } catch (e: Exception) {
-//            Result.failure(e)
-//        }
-//    }
-//
-//    override suspend fun loginUser(email: String, password: String): Result<User> {
-//        return try {
-//            val request = mapOf("email" to email, "password" to password)
-//            val response = ApiClient.authApi.login(request)
-//            if (response.isSuccessful) {
-//                response.body()?.let { dto ->
-//                    val user = User(id = dto.id, email = dto.email, name = dto.name)
-//                    // Lưu token nếu API trả về (ví dụ: lưu SharedPreferences hoặc Room)
-//                    userDao.insertUser(user.copy(isLoggedIn = true))
-//                    Result.success(user)
-//                } ?: Result.failure(Exception("No response body"))
-//            } else {
-//                Result.failure(Exception("Login failed: ${response.errorBody()?.string()}"))
-//            }
-//        } catch (e: Exception) {
-//            Result.failure(e)
-//        }
-//    }
-//
-//    override suspend fun logout() {
-//        // Clear token và login status
-//    }
-//
-//    override suspend fun getCurrentUser(): User? {
-//        return userDao.getCurrentUser()
-//    }
-//}
 
 class AuthRepositoryImpl @Inject constructor(
     private val userDao: UserDao
 ) : AuthRepository {
 
-    // Dữ liệu giả để kiểm tra đăng nhập
-    private val mockUsers = listOf(
-        Pair("test@example.com", "password123")
-    )
+    companion object {
+        private const val TAG = "AuthRepositoryImpl"
+    }
 
     override suspend fun registerUser(email: String, name: String, password: String): Result<User> {
-        // Giữ nguyên logic đăng ký nếu cần gọi API
-        return Result.failure(Exception("Đăng ký chưa được triển khai với fake data"))
+        return try {
+            Log.d(TAG, "Đang đăng ký với email: $email")
+            
+            val request = RegisterRequestDto(
+                fullname = name,
+                email = email,
+                password = password
+            )
+            
+            val response = ApiClient.authApi.register(request)
+            
+            if (response.isSuccessful) {
+                response.body()?.let { authResponse ->
+                    val userData = authResponse.data
+                    val userDto = userData?.user
+                    
+                    if (userDto != null && userData.accessToken != null) {
+                        val user = User(
+                            id = userDto.id ?: "",
+                            email = userDto.email ?: email,
+                            name = userDto.fullname ?: userDto.name ?: name,
+                            token = userData.accessToken,
+                            isLoggedIn = true
+                        )
+                        userDao.insertUser(user)
+                        Log.d(TAG, "Đăng ký thành công: ${user.email}")
+                        Result.success(user)
+                    } else {
+                        Log.e(TAG, "Đăng ký thất bại: Response không hợp lệ")
+                        Result.failure(Exception(authResponse.message ?: "Đăng ký thất bại"))
+                    }
+                } ?: Result.failure(Exception("Không có dữ liệu phản hồi"))
+            } else {
+                val errorBody = response.errorBody()?.string()
+                Log.e(TAG, "Đăng ký thất bại: $errorBody")
+                Result.failure(Exception("Đăng ký thất bại: ${response.code()} - $errorBody"))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Lỗi khi đăng ký", e)
+            Result.failure(Exception("Lỗi kết nối: ${e.message}"))
+        }
     }
 
     override suspend fun loginUser(email: String, password: String): Result<User> {
         return try {
-            // Kiểm tra email/password với dữ liệu giả
-            if (mockUsers.contains(Pair(email, password))) {
-                val user = User(
-                    id = UUID.randomUUID().toString(),
-                    email = email,
-                    name = "Test User",
-                    token = "fake-token-${System.currentTimeMillis()}",
-                    isLoggedIn = true
-                )
-                userDao.insertUser(user)
-                Result.success(user)
+            Log.d(TAG, "Đang đăng nhập với email: $email")
+            
+            val request = LoginRequestDto(
+                email = email,
+                password = password
+            )
+            
+            val response = ApiClient.authApi.login(request)
+            
+            if (response.isSuccessful) {
+                response.body()?.let { authResponse ->
+                    val userData = authResponse.data
+                    val userDto = userData?.user
+                    
+                    if (userDto != null && userData.accessToken != null) {
+                        val user = User(
+                            id = userDto.id ?: "",
+                            email = userDto.email ?: email,
+                            name = userDto.fullname ?: userDto.name ?: "",
+                            token = userData.accessToken,
+                            isLoggedIn = true
+                        )
+                        userDao.insertUser(user)
+                        Log.d(TAG, "Đăng nhập thành công: ${user.email}")
+                        Result.success(user)
+                    } else {
+                        Log.e(TAG, "Đăng nhập thất bại: Response không hợp lệ")
+                        Result.failure(Exception(authResponse.message ?: "Đăng nhập thất bại"))
+                    }
+                } ?: Result.failure(Exception("Không có dữ liệu phản hồi"))
             } else {
+                val errorBody = response.errorBody()?.string()
+                Log.e(TAG, "Đăng nhập thất bại: $errorBody")
                 Result.failure(Exception("Email hoặc mật khẩu không đúng"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Log.e(TAG, "Lỗi khi đăng nhập", e)
+            Result.failure(Exception("Lỗi kết nối: ${e.message}"))
         }
     }
 
     override suspend fun logout() {
-        userDao.getCurrentUser()?.let {
-            userDao.insertUser(it.copy(isLoggedIn = false, token = null))
+        try {
+            userDao.getCurrentUser()?.let {
+                userDao.insertUser(it.copy(isLoggedIn = false, token = null))
+            }
+            Log.d(TAG, "Đã đăng xuất")
+        } catch (e: Exception) {
+            Log.e(TAG, "Lỗi khi đăng xuất", e)
         }
     }
 

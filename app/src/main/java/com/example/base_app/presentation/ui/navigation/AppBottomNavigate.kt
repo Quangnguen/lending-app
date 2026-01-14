@@ -3,6 +3,7 @@ package com.example.base_app.presentation.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -30,6 +31,7 @@ fun AppBottomNavigation(
     val items = listOf(
         BottomNavItem("Trang chủ", "home", Icons.Default.Home),
         BottomNavItem("Khoản vay", "loans", Icons.Default.Refresh),
+        BottomNavItem("Tin nhắn", "messages", Icons.Default.Email),
         BottomNavItem("Ví", "wallet", Icons.Default.AccountBalanceWallet),
         BottomNavItem("Hồ sơ", "profile", Icons.Default.Person)
     )

@@ -67,7 +67,7 @@ fun OnboardingScreen(navController: NavController) {
             )
 
             Text(
-                text = "Base App",
+                text = "P2P Lending",
                 style = MaterialTheme.typography.headlineLarge,
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
@@ -78,7 +78,7 @@ fun OnboardingScreen(navController: NavController) {
 
             // Description
             Text(
-                text = "Ứng dụng được xây dựng với Jetpack Compose\nvà Clean Architecture",
+                text = "Nền tảng cho vay ngang hàng\nan toàn và minh bạch",
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.White.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center
@@ -86,10 +86,10 @@ fun OnboardingScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Get Started Button
+            // Get Started Button - Điều hướng đến AuthScreen
             AuthButton(
                 text = "Bắt đầu",
-                onClick = { navController.navigate("login") }
+                onClick = { navController.navigate("auth") }
             )
         }
     }

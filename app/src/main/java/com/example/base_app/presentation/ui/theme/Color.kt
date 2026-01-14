@@ -21,3 +21,10 @@ val GreenSuccess = Color(0xFF10B981)
 val YellowWarning = Color(0xFFF59E0B)
 val GradientStart = Color(0xFFEAB308) // Vàng gradient
 val GradientEnd = Color(0xFF14B8A6)   // Xanh gradient
+
+// Dark Theme Colors
+val DarkBackground = Color(0xFF0D1117)
+val DarkSurface = Color(0xFF161B22)
+val DarkBorder = Color(0xFF30363D)
+val DarkTextGray = Color(0xFF8B949E)
+val AccentBlue = Color(0xFF58A6FF)

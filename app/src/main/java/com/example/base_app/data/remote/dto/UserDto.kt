@@ -4,11 +4,15 @@ import com.google.gson.annotations.SerializedName
 
 data class UserDto(
     @SerializedName("id")
-    val id: String,
+    val id: String?,
     @SerializedName("email")
-    val email: String,
+    val email: String?,
+    @SerializedName("fullname")
+    val fullname: String?,
     @SerializedName("name")
-    val name: String,
-    @SerializedName("token")
-    val token: String? = null
+    val name: String?,
+    @SerializedName("role")
+    val role: String?,
+    @SerializedName("status")
+    val status: String?
 )
